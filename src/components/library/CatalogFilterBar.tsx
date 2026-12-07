@@ -185,7 +185,7 @@ export function CatalogFilterBar({
           >
             <option value="newest">Recently Uploaded</option>
             <option value="title_asc">Title (A – Z)</option>
-            <option value="most_viewed">Most Read</option>
+            <option value="most_viewed">Most Viewed</option>
             <option value="oldest">Oldest First</option>
           </select>
         </div>

@@ -276,7 +276,7 @@ export function EpubReader({
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-rose-300/35 bg-wine-700/30 px-3 py-1.5 text-[11px] font-medium text-rose-100 backdrop-blur-xl">
               <Lock className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Read Only</span>
+              <span className="hidden md:inline">View Only</span>
             </span>
           )}
         </div>

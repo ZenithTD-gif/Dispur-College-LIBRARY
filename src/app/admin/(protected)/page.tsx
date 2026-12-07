@@ -243,7 +243,7 @@ export default async function AdminDashboardPage() {
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-rose-200 font-medium">
-                            <Lock className="h-3 w-3 text-rose-300" /> Read Only
+                            <Lock className="h-3 w-3 text-rose-300" /> View Only
                           </span>
                         )}
                       </div>

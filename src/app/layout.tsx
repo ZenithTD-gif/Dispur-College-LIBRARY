@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s | Dispur College Digital Library',
   },
   description:
-    'Official departmental digital library of the Professional Studies Department, Dispur College, Assam, India. Browse, read online, and access academic PDFs and e-books.',
+    'Official departmental digital library of the Professional Studies Department, Dispur College, Assam, India. Browse, view online, and access academic PDFs and e-books.',
 };
 
 export default function RootLayout({

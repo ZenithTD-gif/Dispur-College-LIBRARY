@@ -393,7 +393,7 @@ export function PdfReader({
               title="Downloading disabled by department"
             >
               <Lock className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Read Only</span>
+              <span className="hidden md:inline">View Only</span>
             </span>
           )}
         </div>

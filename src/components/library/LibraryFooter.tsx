@@ -88,7 +88,7 @@ export function LibraryFooter() {
               </p>
             </div>
             <p className="pt-2 text-xs text-offwhite-300/70 leading-relaxed">
-              Digital materials are curated exclusively for academic reading and
+              Digital materials are curated exclusively for academic viewing and
               departmental coursework.
             </p>
           </div>

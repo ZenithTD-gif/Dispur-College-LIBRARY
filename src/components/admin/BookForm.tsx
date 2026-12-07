@@ -605,7 +605,7 @@ export function BookForm({
                     Allow Student Downloads
                   </span>
                   <span className="block text-xs text-offwhite-300/75">
-                    When disabled, students can only read this book online in the integrated browser reader.
+                    When disabled, students can only view this book online in the integrated browser viewer.
                   </span>
                 </div>
               </label>

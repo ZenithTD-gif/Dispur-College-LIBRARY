@@ -142,7 +142,7 @@ export default async function LibraryHomePage() {
                             href={`/library/books/${spotlightBook.id}/read`}
                             className="glass-btn-primary px-4 py-2 text-xs"
                           >
-                            Read Online
+                            View Online
                           </Link>
                           <Link
                             href={`/library/books/${spotlightBook.id}`}
@@ -268,7 +268,7 @@ export default async function LibraryHomePage() {
               </h3>
               <p className="mx-auto max-w-md text-sm text-offwhite-300">
                 Departmental books uploaded by authorized administrators will
-                appear here immediately for online reading and permitted downloads.
+                appear here immediately for online viewing and permitted downloads.
               </p>
             </div>
           )}

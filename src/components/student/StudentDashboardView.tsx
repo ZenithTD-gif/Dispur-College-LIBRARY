@@ -1065,7 +1065,7 @@ export function StudentDashboardView({
                             className="glass-btn-accent flex-1 py-1.5 text-xs justify-center font-semibold"
                           >
                             <BookOpen className="h-3 w-3" />
-                            <span>Read Online</span>
+                            <span>View Online</span>
                           </Link>
                         </div>
                       )}

@@ -80,7 +80,7 @@ export function BookCard({ book }: { book: BookWithCategory }) {
             ) : (
               <span className="inline-flex items-center gap-1 font-medium text-rose-200">
                 <Lock className="h-3 w-3 text-rose-300" />
-                Read Only
+                View Only
               </span>
             )}
           </div>
@@ -100,7 +100,7 @@ export function BookCard({ book }: { book: BookWithCategory }) {
                 className="glass-btn-primary px-2.5 py-2 text-xs"
               >
                 <BookOpen className="h-3.5 w-3.5 text-champagne-200" />
-                Read Online
+                View Online
               </Link>
             </div>
 

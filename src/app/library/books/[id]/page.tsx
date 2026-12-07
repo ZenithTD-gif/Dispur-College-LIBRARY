@@ -328,7 +328,7 @@ export default async function BookDetailsPage({
                       className="glass-btn-primary px-6 py-3 text-sm sm:text-base"
                     >
                       <BookOpen className="h-4 w-4 text-champagne-200" />
-                      Read Online
+                      View Online
                     </Link>
 
                     {book.allow_download ? (
@@ -343,7 +343,7 @@ export default async function BookDetailsPage({
                       <div className="inline-flex items-center gap-2 rounded-full border border-rose-300/35 bg-wine-700/25 px-4 py-2.5 text-xs font-medium text-rose-100 backdrop-blur-xl">
                         <Lock className="h-4 w-4 shrink-0 text-rose-300" />
                         <span>
-                          Online reading only — downloading is disabled for this title.
+                          Online viewing only — downloading is disabled for this title.
                         </span>
                       </div>
                     )}

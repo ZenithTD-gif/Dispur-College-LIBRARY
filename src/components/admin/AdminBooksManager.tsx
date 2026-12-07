@@ -279,7 +279,7 @@ export function AdminBooksManager({
                           ) : (
                             <>
                               <Lock className="h-3 w-3 text-rose-300" />
-                              Read Only
+                              View Only
                             </>
                           )}
                         </button>
