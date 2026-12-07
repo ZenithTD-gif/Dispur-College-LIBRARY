@@ -5,15 +5,26 @@ const PLACEHOLDER_MARKERS = [
   'example.supabase.co',
 ];
 
+function cleanEnvValue(value: string | undefined): string {
+  if (!value) return '';
+  let trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function isRealValue(value: string | undefined): value is string {
-  if (!value) return false;
-  const trimmed = value.trim();
+  const trimmed = cleanEnvValue(value);
   if (!trimmed) return false;
   return !PLACEHOLDER_MARKERS.some((marker) => trimmed.includes(marker));
 }
 
 export function normalizeSupabaseUrl(raw: string | undefined): string {
-  const trimmed = raw?.trim() || '';
+  const trimmed = cleanEnvValue(raw);
   if (!trimmed) return '';
   try {
     const parsed = new URL(trimmed);
@@ -29,16 +40,21 @@ export function normalizeSupabaseUrl(raw: string | undefined): string {
 }
 
 export function getPublicEnv() {
+  const isServer = typeof window === 'undefined';
   const rawUrl =
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    (typeof window === 'undefined' ? process.env.SUPABASE_URL : undefined);
+    (isServer ? process.env.SUPABASE_URL : undefined);
   const supabaseUrl = normalizeSupabaseUrl(rawUrl);
   const supabasePublishableKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    cleanEnvValue(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ||
+    cleanEnvValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ||
+    (isServer
+      ? cleanEnvValue(process.env.SUPABASE_PUBLISHABLE_KEY) ||
+        cleanEnvValue(process.env.SUPABASE_ANON_KEY)
+      : '') ||
     '';
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'http://localhost:3000';
+  const siteUrl = cleanEnvValue(process.env.NEXT_PUBLIC_SITE_URL) || 'http://localhost:3000';
 
   return {
     supabaseUrl,
@@ -49,8 +65,8 @@ export function getPublicEnv() {
 
 export function getServerSecrets() {
   const supabaseSecretKey =
-    process.env.SUPABASE_SECRET_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    cleanEnvValue(process.env.SUPABASE_SECRET_KEY) ||
+    cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY) ||
     '';
 
   return {

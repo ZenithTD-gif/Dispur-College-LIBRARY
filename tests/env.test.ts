@@ -43,5 +43,21 @@ describe('environment configuration checks', () => {
     expect(getPublicEnv().supabaseUrl).toBe('https://example-proj.supabase.co');
     expect(isSupabaseConfigured()).toBe(true);
   });
+
+  it('accepts quoted values and server-side SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY fallbacks', () => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    process.env.SUPABASE_URL = '"https://dispurcollege.supabase.co/"';
+    process.env.SUPABASE_PUBLISHABLE_KEY = '"sb_publishable_real_abc123"';
+    process.env.SUPABASE_SECRET_KEY = "'sb_secret_real_xyz789'";
+
+    expect(getPublicEnv().supabaseUrl).toBe('https://dispurcollege.supabase.co');
+    expect(getPublicEnv().supabasePublishableKey).toBe('sb_publishable_real_abc123');
+    expect(getServerSecrets().supabaseSecretKey).toBe('sb_secret_real_xyz789');
+    expect(isSupabaseConfigured()).toBe(true);
+    expect(isSupabaseAdminConfigured()).toBe(true);
+  });
 });
 
