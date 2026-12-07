@@ -29,7 +29,10 @@ export function normalizeSupabaseUrl(raw: string | undefined): string {
 }
 
 export function getPublicEnv() {
-  const supabaseUrl = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const rawUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    (typeof window === 'undefined' ? process.env.SUPABASE_URL : undefined);
+  const supabaseUrl = normalizeSupabaseUrl(rawUrl);
   const supabasePublishableKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
