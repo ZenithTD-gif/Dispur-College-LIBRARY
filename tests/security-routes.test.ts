@@ -226,6 +226,17 @@ describe('API route security & authorization enforcement', () => {
           }),
         };
       }
+      if (table === 'book_issues' || table === 'book_rentals') {
+        return {
+          select: () => ({
+            eq: () => ({
+              in: () => ({
+                is: async () => ({ count: 0, error: null }),
+              }),
+            }),
+          }),
+        };
+      }
       return {
         insert: async () => ({ error: null }),
       };

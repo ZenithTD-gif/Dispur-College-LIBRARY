@@ -280,6 +280,31 @@ export async function DELETE(
     return NextResponse.json({ error: 'Book not found.' }, { status: 404 });
   }
 
+  // Safeguard: Prevent deleting books that have active unreturned issues/rentals
+  const [{ count: activeIssueCount }, { count: activeRentalCount }] = await Promise.all([
+    adminClient
+      .from('book_issues')
+      .select('id', { count: 'exact', head: true })
+      .eq('book_id', id)
+      .in('status', ['issued', 'overdue'])
+      .is('return_date', null),
+    adminClient
+      .from('book_rentals')
+      .select('id', { count: 'exact', head: true })
+      .eq('book_id', id)
+      .in('status', ['issued', 'overdue'])
+      .is('return_date', null),
+  ]);
+
+  if ((activeIssueCount ?? 0) > 0 || (activeRentalCount ?? 0) > 0) {
+    return NextResponse.json(
+      {
+        error: `Cannot delete "${existingBook.title}" while copies are currently issued to students. Please mark all active loans as returned first.`,
+      },
+      { status: 409 }
+    );
+  }
+
   const { error: deleteErr } = await adminClient.from('books').delete().eq('id', id);
   if (deleteErr) {
     return NextResponse.json(

@@ -16,11 +16,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BookCard } from '@/components/library/BookCard';
+import { BookIssueButton } from '@/components/library/BookIssueButton';
 import { LibraryFooter } from '@/components/library/LibraryFooter';
 import { LibraryNavbar } from '@/components/library/LibraryNavbar';
 import { BookCover } from '@/components/shared/BookCover';
 import { LiquidTiltCard } from '@/components/shared/LiquidTiltCard';
 import { SetupNotice } from '@/components/shared/SetupNotice';
+import { getCurrentStudent } from '@/lib/auth/student';
 import { getBookById, getRelatedBooks } from '@/lib/queries/library';
 import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 import { formatFileSize, isValidUuid } from '@/lib/validation';
@@ -56,16 +58,47 @@ export default async function BookDetailsPage({
     notFound();
   }
 
-  // Check physical loan status
+  // Check physical loan status & current student issue eligibility
   const adminClient = getSupabaseAdminClient();
-  const { data: activeLoan } = adminClient
-    ? await adminClient
-        .from('book_rentals')
-        .select('id, due_date')
-        .eq('book_id', id)
-        .eq('status', 'issued')
-        .maybeSingle()
-    : { data: null };
+  const [studentAuth, activeLoanRes] = await Promise.all([
+    getCurrentStudent(),
+    adminClient
+      ? adminClient
+          .from('book_issues')
+          .select('id, due_date')
+          .eq('book_id', id)
+          .in('status', ['issued', 'overdue'])
+          .order('due_date', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const activeLoan = activeLoanRes.data;
+
+  let isAlreadyIssuedByStudent = false;
+  let remainingAllowance = 3;
+  let maxBooksPerStudent = 3;
+
+  if (studentAuth && adminClient) {
+    const [{ data: rawSettings }, { data: studentIssues }] = await Promise.all([
+      adminClient
+        .from('library_settings')
+        .select('max_books_per_student')
+        .eq('id', 1)
+        .maybeSingle(),
+      adminClient
+        .from('book_issues')
+        .select('book_id')
+        .eq('student_id', studentAuth.student.id)
+        .in('status', ['issued', 'overdue']),
+    ]);
+
+    maxBooksPerStudent = Number(rawSettings?.max_books_per_student) || 3;
+    const activeList = studentIssues || [];
+    isAlreadyIssuedByStudent = activeList.some((item) => item.book_id === id);
+    remainingAllowance = Math.max(0, maxBooksPerStudent - activeList.length);
+  }
 
   const relatedBooks = await getRelatedBooks(book, 4);
   const formatLabel = book.file_type.toUpperCase();
@@ -280,6 +313,16 @@ export default async function BookDetailsPage({
                 {/* Transparent Glass Action Bar */}
                 <div className="space-y-3 pt-2">
                   <div className="flex flex-wrap items-center gap-3">
+                    <BookIssueButton
+                      bookId={book.id}
+                      bookTitle={book.title}
+                      isStudentAuthenticated={Boolean(studentAuth)}
+                      initialIsAlreadyIssued={isAlreadyIssuedByStudent}
+                      initialAvailableCopies={book.available_copies ?? 1}
+                      initialRemainingAllowance={remainingAllowance}
+                      maxBooksPerStudent={maxBooksPerStudent}
+                    />
+
                     <Link
                       href={`/library/books/${book.id}/read`}
                       className="glass-btn-primary px-6 py-3 text-sm sm:text-base"

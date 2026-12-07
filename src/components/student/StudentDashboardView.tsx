@@ -751,12 +751,8 @@ export function StudentDashboardView({
                   {filteredCatalogBooks.map((book) => {
                     const isAlreadyIssued = activeBookIdSet.has(book.id);
                     const isSelected = selectedBookIds.includes(book.id);
-                    const availableCopies =
-                      book.available_copies !== undefined
-                        ? book.available_copies
-                        : 1;
-                    const totalCopies =
-                      book.total_copies !== undefined ? book.total_copies : 1;
+                    const availableCopies = book.available_copies ?? 1;
+                    const totalCopies = book.total_copies ?? 1;
                     const isOutOfStock = availableCopies <= 0;
                     const durationDays =
                       book.issue_duration_days ||
@@ -901,10 +897,15 @@ export function StudentDashboardView({
                                   disabled={
                                     issuingBooks || remainingAllowance === 0
                                   }
+                                  title={
+                                    remainingAllowance === 0
+                                      ? `Borrowing limit of ${settings.max_books_per_student} books reached`
+                                      : 'Issue this book now'
+                                  }
                                   onClick={() => handleIssueBooks([book.id])}
                                   className="glass-btn-accent flex-1 py-2 text-xs font-semibold justify-center"
                                 >
-                                  Issue Now
+                                  {remainingAllowance === 0 ? 'Limit Reached' : 'Issue Now'}
                                 </button>
                               </>
                             )}

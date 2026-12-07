@@ -125,9 +125,9 @@ export async function GET(request: NextRequest) {
       is_overdue: details.is_overdue,
     };
 
-    if (raw.status === 'issued') {
+    if (raw.status === 'issued' || raw.status === 'overdue') {
       activeRentalsCount++;
-      if (details.is_overdue) {
+      if (details.is_overdue || raw.status === 'overdue') {
         overdueRentalsCount++;
         totalOutstandingFines += details.calculated_fine;
       }
@@ -157,9 +157,9 @@ export async function GET(request: NextRequest) {
 
     // Filter by status if requested
     if (statusFilter === 'issued') {
-      if (raw.status !== 'issued') continue;
+      if (raw.status !== 'issued' && raw.status !== 'overdue') continue;
     } else if (statusFilter === 'overdue') {
-      if (raw.status !== 'issued' || !details.is_overdue) continue;
+      if ((raw.status !== 'issued' && raw.status !== 'overdue') || (!details.is_overdue && raw.status !== 'overdue')) continue;
     } else if (statusFilter === 'returned') {
       if (raw.status !== 'returned') continue;
     }
@@ -256,7 +256,7 @@ export async function POST(request: NextRequest) {
     .from('book_rentals')
     .select('id', { count: 'exact', head: true })
     .eq('student_id', studentId)
-    .eq('status', 'issued');
+    .in('status', ['issued', 'overdue']);
 
   if ((activeStudentLoans || 0) >= maxBooks) {
     return NextResponse.json(
@@ -287,7 +287,7 @@ export async function POST(request: NextRequest) {
     .select('id, due_date')
     .eq('book_id', bookId)
     .eq('student_id', studentId)
-    .eq('status', 'issued')
+    .in('status', ['issued', 'overdue'])
     .maybeSingle();
 
   if (existingStudentRental) {

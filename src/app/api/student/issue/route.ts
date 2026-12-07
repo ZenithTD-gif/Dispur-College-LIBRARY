@@ -63,18 +63,18 @@ export async function POST(request: NextRequest) {
   const defaultBorrowingDays = Number(rawSettings?.borrowing_period_days) || 7;
   const defaultFineRate = Number(rawSettings?.daily_fine_rate) || 5.0;
 
-  // 2. Fetch student's currently active issues
+  // 2. Fetch student's currently active issues (both issued and overdue)
   const [{ count: activeIssueCount }, { data: existingStudentIssues }] = await Promise.all([
     adminClient
       .from('book_issues')
       .select('id', { count: 'exact', head: true })
       .eq('student_id', student.id)
-      .eq('status', 'issued'),
+      .in('status', ['issued', 'overdue']),
     adminClient
       .from('book_issues')
       .select('book_id')
       .eq('student_id', student.id)
-      .eq('status', 'issued'),
+      .in('status', ['issued', 'overdue']),
   ]);
 
   const currentActive = activeIssueCount || 0;
